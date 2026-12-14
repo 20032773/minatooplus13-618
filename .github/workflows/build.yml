@@ -55,7 +55,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/host-tools
-          key: host-tools-pahole1.30-bindgen0.72.1-noble
+          key: host-tools-618-pahole1.30-bindgen0.72.1-noble
 
       - name: Host packages
         run: |
@@ -103,8 +103,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .ccache
-          key: ccache-${{ github.run_id }}
-          restore-keys: ccache-
+          key: ccache-618-${{ github.run_id }}
+          restore-keys: ccache-618-
 
       - name: Build GKI kernel
         run: bash scripts/build_gki.sh
@@ -150,7 +150,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .ccache
-          key: ccache-${{ github.run_id }}
+          key: ccache-618-${{ github.run_id }}
 
       # memory printed every two minutes, so a lost runner's log still says whether it was memory
       - name: Boot image

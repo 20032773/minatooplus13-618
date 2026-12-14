@@ -271,6 +271,8 @@ avb_footer() {	# avb_footer <image>
 	echo "build_bootimg: $(basename "$1"): AVB footer (boot, os_version $AVB_OSV, security_patch $AVB_SPL)"
 }
 relink "$B/initramfs-full.cpio" "$B/boot-full.img"
+# Keep an unpadded copy without AVB footer for `fastboot boot` bring-up testing (e.g. LOS 24)
+cp "$B/boot-full.img" "$B/boot-full-nofooter.img"
 relink "$B/initramfs.cpio" "$B/boot.img"
 avb_footer "$B/boot-full.img"
 avb_footer "$B/boot.img"
