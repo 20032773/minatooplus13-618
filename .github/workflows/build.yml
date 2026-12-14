@@ -41,7 +41,7 @@ jobs:
           sudo docker image prune -af > /dev/null || true
           df -h /
 
-      # 16 GB swap on /mnt + offload out/ and ccache onto /mnt so / never runs out of space
+      # 16 GB swap on /mnt + offload ccache onto /mnt while keeping out/ on faster /
       - name: Swap
         run: |
           sudo swapoff -a || true
@@ -50,10 +50,9 @@ jobs:
           [ "$size" -ge 8 ] || { echo "::error::only ${avail}G free on /mnt"; exit 1; }
           sudo fallocate -l "${size}G" /mnt/op13.swap && sudo chmod 600 /mnt/op13.swap
           sudo mkswap -q /mnt/op13.swap && sudo swapon /mnt/op13.swap
-          sudo mkdir -p /mnt/op13-out /mnt/op13-ccache
-          sudo chown -R "$(id -un):$(id -gn)" /mnt/op13-out /mnt/op13-ccache
-          ln -sfn /mnt/op13-out "${{ github.workspace }}/out"
-          free -h; df -h /mnt
+          sudo mkdir -p /mnt/op13-ccache
+          sudo chown -R "$(id -un):$(id -gn)" /mnt/op13-ccache
+          free -h; df -h / /mnt
 
       - name: Restore host tools (pahole, bindgen)
         uses: actions/cache@v4

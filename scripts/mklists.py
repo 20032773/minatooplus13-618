@@ -152,7 +152,7 @@ def main(argv):
         f.write("# op13: the batch loader after the whole first stage\n")
         f.write("softdep k618_load pre: " + " ".join(canon(m) for m in first) + "\n")
     open(f"{rd}/modules.options", "w").write(
-        "options k618_load list=/lib/modules/k618_batch.load dir=/lib/modules helper=/k618_umh\n"
+        "options k618_load async_probe=1 list=/lib/modules/k618_batch.load dir=/lib/modules helper=/k618_umh\n"
         + "".join(f"options {canon(m)} async_probe=1\n" for m in late if canon(m) in new and canon(m) not in SYNC))
     shutil.copy(f"{stock}/modules.blocklist", f"{rd}/modules.blocklist")
 

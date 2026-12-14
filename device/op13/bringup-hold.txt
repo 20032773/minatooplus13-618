@@ -20,3 +20,26 @@ oplus_bsp_dfr_kmsg_wb
 qcom_enhance_watchdog
 hung_task_enh
 mtk_wdt
+
+# LOS 24: ColorOS-only memory/swap/sched_ext/game/telemetry modules not used by LineageOS
+oplus_bsp_hybridswap_zram
+oplus_bsp_uxmem_opt
+oplus_bsp_kswapd_opt
+oplus_bsp_kshrink_slabd
+oplus_bsp_mglru_opt
+oplus_bsp_pcppages_opt
+oplus_bsp_proactive_compact
+oplus_bsp_dynamic_readahead
+oplus_bsp_fg_protect
+oplus_bsp_level_protect
+oplus_bsp_abort_mm_opt
+oplus_bsp_file_read_record
+oplus_bsp_sched_ext
+oplus_bsp_game_opt
+oplus_bsp_geas_cpu
+oplus_bsp_geas_system
+oplus_bsp_midas
+oplus_bsp_waker_identify
+oplus_trace_sensor
+osml_monitor
+oplus_binder_strategy
