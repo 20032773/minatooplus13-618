@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     env:
-      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_DIR: /mnt/op13-ccache
       CCACHE_MAXSIZE: 9G
       CCACHE_COMPRESS: 'true'
       OP13_LOGGER: ${{ inputs.logger && '1' || '0' }}
@@ -35,20 +35,24 @@ jobs:
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL \
-            /usr/local/share/boost /usr/share/swift /usr/local/.ghcup
+            /usr/local/share/boost /usr/share/swift /usr/local/.ghcup \
+            /opt/az /usr/local/lib/node_modules /usr/share/miniconda /usr/local/share/powershell /usr/local/share/chromium
+          sudo apt-get clean || true
           sudo docker image prune -af > /dev/null || true
           df -h /
 
-      # 32 GB of swap on /mnt (never less than 16): the runner has 16 GB, and lost communication when
-      # a link ran out of it (ThinLTO, test-79)
+      # 16 GB swap on /mnt + offload out/ and ccache onto /mnt so / never runs out of space
       - name: Swap
         run: |
           sudo swapoff -a || true
           avail=$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)
-          size=$(( avail - 8 < 32 ? avail - 8 : 32 ))
-          [ "$size" -ge 16 ] || { echo "::error::only ${avail}G free on /mnt, no room for 16G of swap"; exit 1; }
+          size=$(( avail - 8 < 16 ? avail - 8 : 16 ))
+          [ "$size" -ge 8 ] || { echo "::error::only ${avail}G free on /mnt"; exit 1; }
           sudo fallocate -l "${size}G" /mnt/op13.swap && sudo chmod 600 /mnt/op13.swap
           sudo mkswap -q /mnt/op13.swap && sudo swapon /mnt/op13.swap
+          sudo mkdir -p /mnt/op13-out /mnt/op13-ccache
+          sudo chown -R "$(id -un):$(id -gn)" /mnt/op13-out /mnt/op13-ccache
+          ln -sfn /mnt/op13-out "${{ github.workspace }}/out"
           free -h; df -h /mnt
 
       - name: Restore host tools (pahole, bindgen)
@@ -102,7 +106,7 @@ jobs:
       - name: Restore ccache
         uses: actions/cache/restore@v4
         with:
-          path: .ccache
+          path: /mnt/op13-ccache
           key: ccache-618-${{ github.run_id }}
           restore-keys: ccache-618-
 
@@ -149,7 +153,7 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: .ccache
+          path: /mnt/op13-ccache
           key: ccache-618-${{ github.run_id }}
 
       # memory printed every two minutes, so a lost runner's log still says whether it was memory
