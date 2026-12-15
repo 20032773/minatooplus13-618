@@ -224,8 +224,9 @@ relink() {	# relink <initramfs> <image>
 	# the exports and their CRCs must stay what the modules were built against
 	cmp -s <(awk -F'\t' '$3 == "vmlinux"' "$B/Module.symvers.before" | sort) <(sort "$O/vmlinux.symvers") \
 		|| { echo "build_bootimg: the relinked kernel's exports differ from the modules' build"; exit 1; }
+	# CMDLINE is already built into CONFIG_CMDLINE (CMDLINE_EXTEND); omit duplicate --cmdline in header
 	python3 "$ROOT/src/mkbootimg/mkbootimg.py" --header_version 4 --kernel "$O/arch/arm64/boot/Image" \
-		--cmdline "$CMDLINE" -o "$2"
+		-o "$2"
 	grep -q '^CONFIG_INITRAMFS_COMPRESSION_ZSTD=y' "$O/.config" \
 		|| { echo "build_bootimg: the layer is not zstd-compressed"; exit 1; }
 	local size; size=$(stat -c %s "$2")

@@ -6,6 +6,6 @@
 # while `fastboot boot` ran fine. These are the stock boot's own (boot's: init_boot's os_version is 17),
 # as the active slot's vbmeta records them on ColorOS CPH2653_17.0.1.202 (2026-11-01 patch); walunt's
 # image with them flashes on ColorOS 17. A ROM update that raises boot's patch level means a new value.
-os_version=15
-security_patch=2026-11-01
-fingerprint=qti/sun/sun:15/AP3A.240617.008/1794502610568:user/release-keys
+os_version=17
+security_patch=2026-09-01
+fingerprint=OnePlus/CPH2653EEA/OP5D55L1:16/BP2A.250605.015/V.R4T3.3a5f42a-1481288-1481284:user/release-keys
