@@ -1,8 +1,6 @@
 name: build
 
-# Started by hand only (gh workflow run build.yml --ref <branch>): every build is tested from dev,
-# and main only gets what was already built and tested there, so a push to main building it again
-# was a second, identical build at every release merge
+# Started by hand only (gh workflow run build.yml --ref 6.18-los24)
 on:
   workflow_dispatch:
     inputs:
