@@ -61,7 +61,8 @@ if [ "${OP13_PERF:-1}" = 1 ]; then BASE="$BASE kasan=off hardened_usercopy=off";
 # default, oplus,dsi-brightness-default-level 0x599 of 0xffe). Without OnePlus' unpublished display
 # extension it stayed at full brightness (test-56)
 FULL="op13_modload_tolerate=1 driver_async_probe=synaptics_tcm_spi,synaptics_tcm_hbp oplus_bsp_synaptics_tcm2.async_probe=1 msm_drm.k618_bl_level=1433 $BASE"
-[ "$LOGGER" = 1 ] && FULL="op13_deadline=60 op13_hold_reboot=1 $FULL panic=0"
+# LOS 24: keep write-combined op13_ramoops + op13_deadline=60, but do not freeze reboots so Recovery captures console-ramoops-0
+[ "$LOGGER" = 1 ] && FULL="op13_deadline=60 $FULL"
 CMDLINE=${CMDLINE:-$FULL}
 echo "build_bootimg: logger $([ "$LOGGER" = 1 ] && echo on || echo off)"
 [ -f "$O/Module.symvers" ] || { echo "build_bootimg: build the kernel first"; exit 1; }
