@@ -22,9 +22,10 @@ INPUTS=(
 	# patches (tools/prep_common.sh) and its WALT / sched_assist fixes (scripts/walt_fix.py,
 	# scripts/oplus_fix.py). Kernel side only: the scheduler itself is OnePlus' user-space plugin
 	# (libhmbirdm.so), which is not part of this kernel and not distributed with it
-	"src/hmbird|https://github.com/JlANBA/op13_hmbird_II_6.18.git|32a0b0273db9384a32d97da8629c2b2e2e248566"
 	"src/touch-drivers|https://git.codelinaro.org/clo/la/platform/vendor/opensource/touch-drivers.git|f76c4b66c30efea9b43a604143bbbec6b75089c4|https://github.com/Crisp-los/android_kernel_xiaomi_sm8750-modules.git"
 )
+# HMBird II (ColorOS 17 sched_ext driver): only needed when OP13_HMBIRD=1
+[ "${OP13_HMBIRD:-0}" = 1 ] && INPUTS+=("src/hmbird|https://github.com/JlANBA/op13_hmbird_II_6.18.git|32a0b0273db9384a32d97da8629c2b2e2e248566")
 
 fetch() {
 	local path=$1 url=$2 rev=$3 mirror=$4
