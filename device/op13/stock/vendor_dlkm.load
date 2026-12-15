@@ -262,7 +262,6 @@ oplus_sensor_kookong_ir_spi
 thermal_pa_adc
 qca_cld3_kiwi_v2
 qca_cld3_peach_v2
-qca_cld3_wcn7750
 cnss2
 icnss2
 cnss_plat_ipc_qmi_svc

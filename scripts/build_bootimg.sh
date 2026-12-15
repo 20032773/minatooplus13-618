@@ -227,7 +227,7 @@ relink() {	# relink <initramfs> <image>
 		|| { echo "build_bootimg: the relinked kernel's exports differ from the modules' build"; exit 1; }
 	# CMDLINE is already built into CONFIG_CMDLINE (CMDLINE_EXTEND); omit duplicate --cmdline in header
 	python3 "$ROOT/src/mkbootimg/mkbootimg.py" --header_version 4 --kernel "$O/arch/arm64/boot/Image" \
-		-o "$2"
+		--os_version "$AVB_OSV" --os_patch_level "$HDR_SPL" -o "$2"
 	grep -q '^CONFIG_INITRAMFS_COMPRESSION_ZSTD=y' "$O/.config" \
 		|| { echo "build_bootimg: the layer is not zstd-compressed"; exit 1; }
 	local size; size=$(stat -c %s "$2")
@@ -256,6 +256,8 @@ avb_get avbtool.py e5a664a38db623da00f080219bc0ee60a640a9dc4a872803616fae4938ac7
 avb_get test/data/testkey_rsa4096.pem 6a224754880a57ab9cbd308267cd157d94cf05a1c8cb851aec4090e045d24121 "$AVB/testkey_rsa4096.pem"
 avb_prop() { sed -n "s/^$1=//p" "$ST/avb-boot.txt"; }
 AVB_OSV=$(avb_prop os_version); AVB_SPL=$(avb_prop security_patch); AVB_FP=$(avb_prop fingerprint)
+HDR_SPL=$(avb_prop header_patch_level); [ -n "$HDR_SPL" ] || HDR_SPL="${AVB_SPL%-*}"
+[[ "$HDR_SPL" =~ ^[0-9]{4}-[0-9]{2}$ ]] || { echo "build_bootimg: device/op13/stock/avb-boot.txt: header_patch_level '$HDR_SPL'"; exit 1; }
 [[ "$AVB_OSV" =~ ^[0-9]+(\.[0-9]+){0,2}$ && "$AVB_SPL" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$AVB_FP" =~ ^[^[:space:]]+/[^[:space:]]+:[^[:space:]]+$ ]] \
 	|| { echo "build_bootimg: device/op13/stock/avb-boot.txt: os_version '$AVB_OSV', security_patch '$AVB_SPL', fingerprint '$AVB_FP'"; exit 1; }
 avb_footer() {	# avb_footer <image>

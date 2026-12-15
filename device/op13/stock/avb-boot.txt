@@ -8,4 +8,5 @@
 # image with them flashes on ColorOS 17. A ROM update that raises boot's patch level means a new value.
 os_version=17
 security_patch=2026-09-01
-fingerprint=OnePlus/CPH2653EEA/OP5D55L1:16/BP2A.250605.015/V.R4T3.3a5f42a-1481288-1481284:user/release-keys
+header_patch_level=2026-12
+fingerprint=OnePlus/lineage_dodge/dodge:17/CP2A.260605.016/020ebf847f:userdebug/release-keys
