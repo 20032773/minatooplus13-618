@@ -117,7 +117,7 @@ for d in $DROP; do rm -f "$K/$d.ko"; done
 # its build (test-26 lost securemsm and msm_drm that way, and with them KeyMint and the display);
 # dwc3-msm and usb_f_gsi: USB, adb
 for m in smcinvoke_dlkm qseecom_dlkm si_core_module mem_object msm_drm msm_kgsl qcom_ice ufshcd-crypto-qti oplus_mdmfeature \
-	dwc3-msm usb_f_gsi; do
+	dwc3-msm usb_f_gsi qca_cld3_peach_v2; do
 	[ -f "$K/$m.ko" ] || { echo "build_bootimg: $m.ko is missing (see its build log): no image"; exit 1; }
 done
 vendor_n=$(ls "$K" | wc -l)

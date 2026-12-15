@@ -313,9 +313,10 @@ PY
 				# and the module would count as neither built nor failed -- its failure never reached
 				# $P/failed or the summary, and nothing could try it again)
 				rc=0
+				extra_kc=""; case "$name" in qca_cld3_*) extra_kc=" -D__NO_FORTIFY" ;; esac
 				MAKEFLAGS="$JOBSERVER" "${KMAKE[@]}" -k M="$T/$pkg" MO="$MO" OPMOD="$base" modules KBUILD_EXTRA_SYMBOLS="$SYMS" \
 					NOSTDINC_FLAGS="-nostdinc -I$P/inc -I$S/include -I$S/include/uapi -idirafter $W/inc8750 -idirafter $C -idirafter $S" \
-					KCFLAGS="-Wno-error -include $CONF" > "$LOG/$(basename "$P")-$name.log" 2>&1 || rc=$?
+					KCFLAGS="-Wno-error -include $CONF$extra_kc" > "$LOG/$(basename "$P")-$name.log" 2>&1 || rc=$?
 				echo "$rc $MO/$base.ko" > "$MO/.result"
 			) < /dev/null &
 		done < "$P/levels.txt"
@@ -464,9 +465,10 @@ retry_round() {
 			MO=$P/obj/$name
 			mkdir -p "$MO"
 			set +e
+			extra_kc=""; case "$name" in qca_cld3_*) extra_kc=" -D__NO_FORTIFY" ;; esac
 			MAKEFLAGS="$JOBSERVER" "${KMAKE[@]}" -k M="$P/tree/$pkg" MO="$MO" OPMOD="$base" modules KBUILD_EXTRA_SYMBOLS="$SYMS" \
 				NOSTDINC_FLAGS="-nostdinc -I$P/inc -I$S/include -I$S/include/uapi -idirafter $W/inc8750 -idirafter $C -idirafter $S" \
-				KCFLAGS="-Wno-error -include $CONF" > "$L.$tag" 2>&1
+				KCFLAGS="-Wno-error -include $CONF$extra_kc" > "$L.$tag" 2>&1
 			set -e
 			if [ -f "$MO/$base.ko" ]; then
 				echo "build_vendor: $name: built ($(basename "$P"), $label)" | tee -a "$LOG/summary.txt"
