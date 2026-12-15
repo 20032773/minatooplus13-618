@@ -178,6 +178,76 @@ FIXES = [
         "} while (0)\n",
         "op13: rate-limited per call site",
     ),
+    # LineageOS 24: assign OPPO vendor ID (0x22d9) on the 3-stage alert slider input device so KeyHandler accepts it
+    (
+        "**/tri_state_key/oplus_tri_key.c",
+        "\tchip->input_dev->name = TRI_KEY_DEVICE;\n",
+        "\tchip->input_dev->name = TRI_KEY_DEVICE;\n"
+        "\tchip->input_dev->id.vendor = 0x22d9;\t/* VENDOR_ID_OPPO: LOS 24 KeyHandler (scripts/vendor_fix.py) */\n",
+        "chip->input_dev->id.vendor = 0x22d9",
+    ),
+    # LineageOS 24: unset ABS_TOUCH_COST_TIME_* bits on Synaptics TCM2 touch input device
+    (
+        "**/synaptics_hbp/syna_tcm2.c",
+        "\tset_bit(ABS_TOUCH_COST_TIME_KERNEL, input_dev->absbit);\n"
+        "\tset_bit(ABS_TOUCH_COST_TIME_ALGO, input_dev->absbit);\n"
+        "\tset_bit(ABS_TOUCH_COST_TIME_DAEMON, input_dev->absbit);\n",
+        "\t/* op13 LOS 24: unset ABS_TOUCH_COST_TIME_* (scripts/vendor_fix.py) */\n"
+        "\t// set_bit(ABS_TOUCH_COST_TIME_KERNEL, input_dev->absbit);\n"
+        "\t// set_bit(ABS_TOUCH_COST_TIME_ALGO, input_dev->absbit);\n"
+        "\t// set_bit(ABS_TOUCH_COST_TIME_DAEMON, input_dev->absbit);\n",
+        "op13 LOS 24: unset ABS_TOUCH_COST_TIME_*",
+    ),
+    # LineageOS 24: assign unique keycodes for HBP screen-off gestures
+    (
+        "**/hbp/hbp_device.c",
+        "#define HBP_IOCTRL_IRQ_FREE                _IO(HBP_IOCTRL_GROUP, 0x23)\n",
+        "#define KEY_GESTURE_START                 246\n\n"
+        "#define HBP_IOCTRL_IRQ_FREE                _IO(HBP_IOCTRL_GROUP, 0x23)\n",
+        "#define KEY_GESTURE_START",
+    ),
+    (
+        "**/hbp/hbp_device.c",
+        "static int init_input_device(struct hbp_device *hbp_dev, int id)\n{\n\tint ret = 0;\n",
+        "static int init_input_device(struct hbp_device *hbp_dev, int id)\n{\n\tint ret = 0;\n\tunsigned int gesture;\n",
+        "unsigned int gesture;",
+    ),
+    (
+        "**/hbp/hbp_device.c",
+        "\tset_bit(KEY_F4, hbp_dev->i_dev->keybit);\t\t/*for black gesture*/\n",
+        "\t/* op13 LOS 24: unique gesture keycodes (scripts/vendor_fix.py) */\n"
+        "\tinput_set_capability(hbp_dev->i_dev, EV_KEY, KEY_WAKEUP);\n"
+        "\tfor (gesture = UpVee; gesture <= FP_GESTURE_RELEASE; gesture++)\n"
+        "\t\tinput_set_capability(hbp_dev->i_dev, EV_KEY, KEY_GESTURE_START + gesture);\n",
+        "op13 LOS 24: unique gesture keycodes",
+    ),
+    (
+        "**/hbp/hbp_device.c",
+        "static void hbp_gesture_report(struct hbp_device *hbp_dev, struct gesture_info *gesture)\n{\n",
+        "static void hbp_gesture_report(struct hbp_device *hbp_dev, struct gesture_info *gesture)\n{\n\tunsigned int keycode;\n",
+        "unsigned int keycode;",
+    ),
+    (
+        "**/hbp/hbp_device.c",
+        "\t\tif (gesture->type != UnknownGesture) {\n"
+        "\t\t\tgesture->id = hbp_dev->id;\n"
+        "\t\t\thbp_core_set_gesture_coord(gesture);\n\n"
+        "\t\t\t//back up gesture info\n"
+        "\t\t\tinput_report_key(hbp_dev->i_dev, KEY_F4, 1);\n"
+        "\t\t\tinput_sync(hbp_dev->i_dev);\n"
+        "\t\t\tinput_report_key(hbp_dev->i_dev, KEY_F4, 0);\n"
+        "\t\t\tinput_sync(hbp_dev->i_dev);\n",
+        "\t\tif (gesture->type > UnknownGesture && gesture->type <= FP_GESTURE_RELEASE) {\n"
+        "\t\t\tgesture->id = hbp_dev->id;\n"
+        "\t\t\thbp_core_set_gesture_coord(gesture);\n\n"
+        "\t\t\t/* op13 LOS 24: report unique gesture keycode */\n"
+        "\t\t\tkeycode = gesture->type == DoubleTap ? KEY_WAKEUP : KEY_GESTURE_START + gesture->type;\n"
+        "\t\t\tinput_report_key(hbp_dev->i_dev, keycode, 1);\n"
+        "\t\t\tinput_sync(hbp_dev->i_dev);\n"
+        "\t\t\tinput_report_key(hbp_dev->i_dev, keycode, 0);\n"
+        "\t\t\tinput_sync(hbp_dev->i_dev);\n",
+        "op13 LOS 24: report unique gesture keycode",
+    ),
 ]
 
 # ---- per call site: a log call statement becomes "{ if (<3 a minute>) <call>; }", built only from what
