@@ -9,7 +9,7 @@ $M gki_defconfig > "$O/../gki-config.log" 2>&1
 # STM_PROTO_BASIC left out: it needs STM, which is a vendor module here)
 # the kernel's name: 6.18.<n>$KNAME (no "-4k", no git hash: scripts/env.sh passes LOCALVERSION= so
 # setlocalversion appends nothing)
-KNAME=-palaziks.ShiftPorts
+KNAME=-minatooplus13
 GKI_MODS="MTD MTD_BLKDEVS MTD_BLOCK MTD_OOPS MTD_BLOCK2MTD MTD_OF_PARTS QCOM_PMIC_GLINK
 	  UCSI_PMIC_GLINK USB_EHSET_TEST_FIXTURE IR_SPI IIO_BUFFER_CB
 	  TLS PTP_1588_CLOCK_KVM DRM_LONTIUM_LT9611UXC COMMON_CLK_SCMI"

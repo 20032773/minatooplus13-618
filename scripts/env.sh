@@ -24,7 +24,7 @@ if [ "${USE_CCACHE:-1}" = 1 ] && command -v ccache > /dev/null; then
 	export CCACHE_BASEDIR=$ROOT CCACHE_NOHASHDIR=1 CCACHE_SLOPPINESS=time_macros,include_file_mtime,include_file_ctime
 fi
 export PATH
-export KBUILD_BUILD_HOST=build-host KBUILD_BUILD_USER=build-user KBUILD_BUILD_VERSION=1
+export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-minatooplus13}" KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-minato}" KBUILD_BUILD_VERSION=1
 export KBUILD_BUILD_TIMESTAMP="Sat Nov 21 00:00:00 UTC 2026"
 # LOCALVERSION= (set, empty): the release is 6.18.<n> + CONFIG_LOCALVERSION, nothing appended
 # KCPPFLAGS: what Android's own builds give every compile, the kernel and each vendor module
