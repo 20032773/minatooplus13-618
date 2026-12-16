@@ -6,8 +6,8 @@ cd "$ROOT"
 
 # path | url | revision [| mirror: the same commit elsewhere, tried when url does not answer]
 INPUTS=(
-	# ACK android17-6.18-lts (6.18.67; before: 6.18.65, c22205f6c5bc; android17-6.18 at 6.18.32, ff4a6c3bb0f4)
-	"src/common|https://android.googlesource.com/kernel/common|3a182c7628ca5d85d08438b5772e0033a5a6b35a"
+	# ACK android17-6.18-lts (6.18.68; before: 6.18.67, 3a182c7628ca; 6.18.65, c22205f6c5bc; android17-6.18 at 6.18.32, ff4a6c3bb0f4)
+	"src/common|https://android.googlesource.com/kernel/common|32ad3c73f56946fe24e5d5c8a52c197b171d0692"
 	"ref_8550|https://github.com/JiaqiLi404/android_kernel_618_for_sm8550.git|c3956156ce7c4193c451dfda531fad72d35bfebb"
 	"src/soc|https://github.com/OnePlusOSS/android_kernel_oneplus_sm8850.git|fc30e54174d254ff7f33622a9278e4435f6718d2"
 	"src/mods8850|https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8850.git|5ab2a689ff87d7d28c511f1762cf41c1b90d965a"

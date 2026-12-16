@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 340
     env:
       CCACHE_DIR: /mnt/op13-ccache
-      CCACHE_MAXSIZE: 9G
+      CCACHE_MAXSIZE: 4G
       CCACHE_COMPRESS: 'true'
       OP13_LOGGER: ${{ inputs.logger && '1' || '0' }}
       OP13_PERF: ${{ inputs.perf && '1' || '0' }}
@@ -229,5 +229,6 @@ jobs:
           [ -f dist/android17-6.18_kernelsu.ko ] || { echo "::error::no android17-6.18_kernelsu.ko"; fail=1; }
           # no OnePlus driver silently from the OnePlus 15 tree unless reviewed (scripts/check_op15_fallback.sh)
           bash scripts/check_op15_fallback.sh || fail=1
+          [ "$(cat out/display.txt 2>/dev/null)" != "op15" ] || { echo "::error::display fell back to op15"; fail=1; }
           [ -z "$fail" ] && echo "every step built; boot-full.img is there"
           [ -z "$fail" ]

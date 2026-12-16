@@ -1,0 +1,64 @@
+# Modules the OnePlus 13 on LOS 24 never loads, neither built (scripts/build_vendor.sh) nor in the
+# image (scripts/build_bootimg.sh). Keep qca_cld3_peach_v2 and all GKI net modules.
+
+# Non-OP13 Wi-Fi drivers (~47 MB together): OP13 uses qca_cld3_peach_v2 on PCIe (cnss2)
+qca_cld3_peach
+qca_cld3_kiwi_v2
+icnss2
+
+# Tablet / test / non-sun (SM8750) Qualcomm chipset drivers
+oplus_lock_torture
+oplus_bsp_pogo_keyboard
+oplus_bsp_memleak_detect
+cambistmclkcc-tuna
+camcc-kera
+camcc-tuna
+debugcc-kera
+debugcc-tuna
+dispcc-tuna
+evacc-tuna
+gcc-kera
+gcc-tuna
+gpucc-kera
+gpucc-tuna
+phy-qcom-ufs-qmp-v4-niobe
+pinctrl-kera
+pinctrl-tuna
+qnoc-kera
+qnoc-tuna
+videocc-tuna
+tcsrcc-tuna
+
+# CoreSight / STM hardware trace debug modules (prevents suspend qdss clock warnings)
+coresight
+coresight-tmc
+coresight-funnel
+coresight-replicator
+coresight-stm
+coresight-cti
+coresight-tpdm
+coresight-tpda
+coresight-trace-noc
+coresight-tgu
+coresight-csr
+coresight-dummy
+coresight-remote-etm
+coresight-tmc-sec
+coresight-qmi
+coresight-uetm
+stm_core
+stm_p_ost
+stm_console
+stm_heartbeat
+stm_ftrace
+
+# ColorOS-only modules unused on LOS 24
+osml_monitor
+oplus_binder_strategy
+oplus_locking_strategy
+oplus_bsp_uxmem_opt
+oplus_bsp_dynamic_readahead
+oplus_bsp_dfr_kp_freeze_detect
+oplus_bsp_dfr_fdleak_check
+oplus_bsp_hybridswap_zram
+oplus_bsp_geas_system

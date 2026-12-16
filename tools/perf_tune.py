@@ -4,8 +4,9 @@ tools/prep_common.sh with OP13_PERF=1 (its configuration: perf/gki.conf, tools/c
 
 - ADIOS (I/O scheduler) and BBRv3 (TCP congestion control), perf/patches
 - code generation for the OnePlus 13's Oryon cores (-mtune=oryon-1, armv8.6-a), 16-byte function
-  alignment, AutoFDO without machine-function splitting
-- dentry cache pressure, a larger SELinux AVC cache, and GKI config guards
+  alignment, AutoFDO without machine-function splitting, .text.hot 64 KB alignment
+- ignore bootloader nohugevmalloc and stack_depot_disable=off overrides
+- a larger SELinux AVC cache and GKI config guards
 
 Each change is checked against its anchor (exactly one hit) and skipped once made. Idempotent."""
 
@@ -92,8 +93,6 @@ def autofdo():
 
 
 def tunables():
-    edit("fs/dcache.c", "static int sysctl_vfs_cache_pressure __read_mostly = 100;",
-         "static int sysctl_vfs_cache_pressure __read_mostly = 50;\t/* op13 perf */")
     # SELinux's access vector cache: 512 slots -> 32768
     t = read("security/selinux/avc.c")
     if not re.search(r"#define\s+AVC_CACHE_SLOTS\s+32768\b", t):
@@ -110,6 +109,35 @@ def tunables():
     edit("init/Kconfig.gki", "        select CAN_RX_OFFLOAD\n", "        select CAN_RX_OFFLOAD if (CAN_DEV && CAN_NETLINK)\n")
 
 
+# ---- the bootloader's command-line overrides (walunt236, opt/common_fix.py, e12d862) ----
+# With CMDLINE_EXTEND the bootloader's arguments come after gki_defconfig's, and OnePlus' bring two that
+# undo the kernel's: nohugevmalloc (88 vmalloc areas of 2 MB or more, ~805 MB with f2fs' 52 MB segment
+# tables, back on 4 KB pages) and stack_depot_disable=off (gki_defconfig's =on turned back: a 16 MB
+# order-12 hash table taken from memblock at boot). The first is ignored, the second can only disable
+def bootloader_args():
+    edit("mm/vmalloc.c",
+         "static int __init set_nohugevmalloc(char *str)\n{\n\tvmap_allow_huge = false;\n\treturn 0;\n}\n",
+         "static int __init set_nohugevmalloc(char *str)\n{\n"
+         "\t/* op13 perf: the bootloader's nohugevmalloc ignored (tools/perf_tune.py) */\n"
+         "\tpr_info(\"vmalloc: ignoring nohugevmalloc (vmap_allow_huge=%d)\\n\", vmap_allow_huge);\n"
+         "\treturn 0;\n}\n")
+    edit("lib/stackdepot.c",
+         "static int __init disable_stack_depot(char *str)\n{\n\treturn kstrtobool(str, &stack_depot_disabled);\n}\n",
+         "static int __init disable_stack_depot(char *str)\n{\n"
+         "\t/* op13 perf: =on only; the bootloader's later =off ignored (tools/perf_tune.py) */\n"
+         "\tbool val;\n\tint ret = kstrtobool(str, &val);\n\n"
+         "\tif (!ret && val)\n\t\tstack_depot_disabled = true;\n\treturn ret;\n}\n")
+
+
+# ---- hot text on a 64 KB boundary (walunt236, opt/common_fix.py, 63d87b8) ----
+# AutoFDO puts hot functions in .text.hot; starting it on a contiguous-PTE (16 pages) boundary keeps it
+# from straddling one more 64 KB iTLB block than it needs. At most 60 KB more Image
+def hot_text():
+    edit("include/asm-generic/vmlinux.lds.h",
+         "\t\tTEXT_UNLIKELY\t\t\t\t\t\t\\\n\t\t. = ALIGN(PAGE_SIZE);\t\t\t\t\t\\\n\t\tTEXT_HOT\t\t\t\t\t\t\\\n",
+         "\t\tTEXT_UNLIKELY\t\t\t\t\t\t\\\n\t\t. = ALIGN(PAGE_SIZE * 16);\t/* op13 perf: 64 KB, CONT_PTE (tools/perf_tune.py) */\t\\\n\t\tTEXT_HOT\t\t\t\t\t\t\\\n")
+
+
 def main(argv):
     global C, PERF
     C, PERF = os.path.abspath(argv[1]), os.path.abspath(argv[2])
@@ -117,6 +145,8 @@ def main(argv):
     codegen()
     autofdo()
     tunables()
+    bootloader_args()
+    hot_text()
     print(f"perf_tune: {len(changed)} changes" + (f" ({', '.join(sorted(set(changed)))})" if changed else ""))
     return 0
 
