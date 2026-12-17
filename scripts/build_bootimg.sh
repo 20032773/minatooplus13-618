@@ -41,8 +41,8 @@ RAMOOPS="$RAMOOPS ramoops.console_pin=98304"
 # No sysctl.kernel.printk=1 (the reference has it): applied just before init runs (~0.74 s), it took
 # the console level to 1 and left only KERN_EMERG -- k618_load and oopses -- in the pstore log from
 # then on (test-15 to test-31: every driver and init message after 0.74 s was missing)
-BASE="printk.devkmsg=on log_buf_len=16M sysctl.kernel.panic_on_oops=0 panic=5 initcall_blacklist=qcom_geni_serial_init android_arch_task_struct_size=1024 sched_proxy_exec=0 erofs.reserved_pages=64 restrict_cma_redirect=false sysctl.kernel.sched_util_clamp_min_rt_default=0 fw_devlink.sync_state=timeout deferred_probe_timeout=30"
-[ "$LOGGER" = 1 ] && BASE="$BASE $RAMOOPS"
+BASE="printk.devkmsg=on log_buf_len=16M sysctl.kernel.panic_on_oops=1 panic=5 initcall_blacklist=qcom_geni_serial_init android_arch_task_struct_size=1024 sched_proxy_exec=0 erofs.reserved_pages=64 restrict_cma_redirect=false sysctl.kernel.sched_util_clamp_min_rt_default=0 fw_devlink.sync_state=timeout deferred_probe_timeout=30"
+[ "$LOGGER" = 1 ] && BASE="$BASE $RAMOOPS sysctl.kernel.panic_on_oops=0"
 # With the logger (FULL, below): op13_deadline=60 -- no zygote after 60 s logs the boot's blocked
 # tasks (tools/prep_common.sh). panic=0 (after BASE's
 # panic=5, so it wins): the kernel stops there instead of restarting -- the phone's own restart is a
@@ -58,7 +58,7 @@ BASE="printk.devkmsg=on log_buf_len=16M sysctl.kernel.panic_on_oops=0 panic=5 in
 # msm_drm.k618_bl_level=1433: the brightness the panel comes up with (the OnePlus 13 panels' own
 # default, oplus,dsi-brightness-default-level 0x599 of 0xffe). Without OnePlus' unpublished display
 # extension it stayed at full brightness (test-56)
-FULL="op13_modload_tolerate=1 driver_async_probe=synaptics_tcm_spi,synaptics_tcm_hbp oplus_bsp_synaptics_tcm2.async_probe=1 msm_drm.k618_bl_level=1433 $BASE"
+FULL="op13_modload_tolerate=1 driver_async_probe=synaptics_tcm_spi,synaptics_tcm_hbp oplus_bsp_synaptics_tcm2.async_probe=1 $BASE"
 # LOS 24: keep write-combined op13_ramoops + op13_deadline=60, but do not freeze reboots so Recovery captures console-ramoops-0
 [ "$LOGGER" = 1 ] && FULL="op13_deadline=60 $FULL"
 CMDLINE=${CMDLINE:-$FULL}

@@ -23,6 +23,9 @@ INPUTS=(
 	# scripts/oplus_fix.py). Kernel side only: the scheduler itself is OnePlus' user-space plugin
 	# (libhmbirdm.so), which is not part of this kernel and not distributed with it
 	"src/touch-drivers|https://git.codelinaro.org/clo/la/platform/vendor/opensource/touch-drivers.git|f76c4b66c30efea9b43a604143bbbec6b75089c4|https://github.com/Crisp-los/android_kernel_xiaomi_sm8750-modules.git"
+	# fgetpriority (aerath-stuff/fgetpriority, GPL-2.0), built in (tools/prep_common.sh: drivers/fgetpriority):
+	# blocks apps from probing other apps' UIDs via getpriority/setpriority/ioprio_get/ioprio_set
+	"src/fgetpriority|https://github.com/aerath-stuff/fgetpriority.git|9bd9b68658192765517405c2fbad88b68b95eec4"
 )
 # HMBird II (ColorOS 17 sched_ext driver): only needed when OP13_HMBIRD=1
 [ "${OP13_HMBIRD:-0}" = 1 ] && INPUTS+=("src/hmbird|https://github.com/JlANBA/op13_hmbird_II_6.18.git|32a0b0273db9384a32d97da8629c2b2e2e248566")

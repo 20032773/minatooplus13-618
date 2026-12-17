@@ -1101,6 +1101,20 @@ fi
 [ "$(grep -c 'source "fs/nomount/Kconfig"' "$C/fs/Kconfig")" = 1 ] || { echo "NoMount: Kconfig edit failed"; exit 1; }
 echo "NoMount: $(git -C "$ROOT/src/nomount" describe --tags) as fs/nomount"
 
+# fgetpriority built in (src/fgetpriority, scripts/fetch.sh) as drivers/fgetpriority;
+# CONFIG_FGETPRIORITY in tools/config_gki.sh. Blocks cross-UID probing via priority syscalls.
+FGP_SRC=$ROOT/src/fgetpriority/kernel
+[ -f "$FGP_SRC/Kconfig" ] || { echo "fgetpriority: $FGP_SRC missing (scripts/fetch.sh)"; exit 1; }
+ln -sfn ../../fgetpriority/kernel "$C/drivers/fgetpriority"
+[ -f "$C/drivers/fgetpriority/Kconfig" ] || { echo "fgetpriority: drivers/fgetpriority link broken"; exit 1; }
+grep -q 'fgetpriority/' "$C/drivers/Makefile" || printf '\nobj-$(CONFIG_FGETPRIORITY) += fgetpriority/\n' >> "$C/drivers/Makefile"
+if ! grep -q 'source "drivers/fgetpriority/Kconfig"' "$C/drivers/Kconfig"; then
+	n=$(grep -n '^endmenu' "$C/drivers/Kconfig" | tail -1 | cut -d: -f1)
+	sed -i "${n}i source \"drivers/fgetpriority/Kconfig\"" "$C/drivers/Kconfig"
+fi
+[ "$(grep -c 'source "drivers/fgetpriority/Kconfig"' "$C/drivers/Kconfig")" = 1 ] || { echo "fgetpriority: Kconfig edit failed"; exit 1; }
+echo "fgetpriority: $(git -C "$ROOT/src/fgetpriority" rev-parse --short HEAD) as drivers/fgetpriority"
+
 # HMBird II's GKI patches (src/hmbird, scripts/fetch.sh pins it; Shaosu's): the BPF verifier treats
 # struct rq's donor/curr/idle as RCU-protected task pointers and, after 8 rounds of an iterator loop,
 # widens its scalars even when marked precise -- OnePlus' HMBird programs read the run queue's tasks
