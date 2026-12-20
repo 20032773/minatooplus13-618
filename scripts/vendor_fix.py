@@ -305,6 +305,8 @@ RL_WRAP = [
     # resume (393 + 384)
     ("**/qcacld-3.0/components/pmo/core/src/wlan_pmo_suspend_resume.c", 'pmo_info("drv wow is enabled");'),
     ("**/qcacld-3.0/components/pmo/core/src/wlan_pmo_suspend_resume.c", 'pmo_info("Host wakeup indication sent to fw");'),
+    # charger (oplus_mms_gauge): polls gauge_type every ~10s and logs -ENOTSUPP (-524) on OP13
+    ("**/v2/mms/oplus_mms_gauge.c", 'chg_err("can\'t get gauge type, rc=%d\\n", rc);'),
 ]
 
 
