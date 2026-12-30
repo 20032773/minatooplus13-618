@@ -132,6 +132,45 @@ EDITS = [
      "\t\tif (!adsp->region_assign_size[offset])\n"
      "\t\t\tcontinue;\n"
      "\t\tperm.vmid = QCOM_SCM_VMID_HLOS;\n"),
+    # 6.18 keeps a power domain that was on at boot powered until its provider's sync_state()
+    # (genpd's stay_on). Qualcomm's clock controllers all have qcom_cc_sync_state(), so nothing ever
+    # cleared it: a GDSC left on at boot was never powered off at run time again. As on 6.6: off when idle
+    ("drivers/clk/qcom/gdsc.c",
+     "\tif (sc->flags & ALWAYS_ON)\n\t\tsc->pd.flags |= GENPD_FLAG_ALWAYS_ON;\n",
+     "\tsc->pd.flags |= GENPD_FLAG_NO_STAY_ON;\t/* op13: 6.18's stay_on */\n"
+     "\tif (sc->flags & ALWAYS_ON)\n\t\tsc->pd.flags |= GENPD_FLAG_ALWAYS_ON;\n"),
+    # OnePlus' haptics driver turns every dev_dbg() into dev_err(): over a thousand lines in the
+    # kernel log every few minutes of vibration (JlANBA/op13_kernel_6.18 9dcbdbb)
+    ("drivers/input/misc/qcom-hv-haptics.c",
+     "#ifdef OPLUS_FEATURE_CHG_BASIC\n#undef dev_dbg\n#define dev_dbg dev_err\n#endif",
+     "/* op13: dev_dbg() stays debug (scripts/soc_fix.py) */"),
+    ("drivers/input/misc/qcom-hv-haptics.c",
+     "\t\tdev_err(chip->dev, \"aac fill time %d\\n\", fill);",
+     "\t\tdev_dbg(chip->dev, \"aac fill time %d\\n\", fill);"),
+    # Keep GFX, MXC and L11B boot votes on rpmh-regulator sync_state() for hardware stability while
+    # releasing all other boot proxy votes natively (JlANBA/op13_kernel_6.18)
+    ("drivers/regulator/rpmh-regulator.c",
+     "static struct platform_driver rpmh_regulator_driver = {\n",
+     "/* op13: three rails keep their boot vote (scripts/soc_fix.py) */\n"
+     "static void op13_rpmh_regulator_sync_state(struct device *dev)\n"
+     "{\n"
+     "\tstatic const char * const keep[] = { \"gfx.lvl\", \"mxc.lvl\", \"ldob11\" };\n"
+     "\tconst char *name;\n\n"
+     "\tif (!of_property_read_string(dev->of_node, \"qcom,resource-name\", &name) &&\n"
+     "\t    match_string(keep, ARRAY_SIZE(keep), name) >= 0)\n"
+     "\t\treturn;\n\n"
+     "\tregulator_proxy_consumer_sync_state(dev);\n"
+     "}\n\n"
+     "static struct platform_driver rpmh_regulator_driver = {\n"),
+    ("drivers/regulator/rpmh-regulator.c",
+     "\t\t.sync_state\t= regulator_proxy_consumer_sync_state,\n",
+     "\t\t.sync_state\t= op13_rpmh_regulator_sync_state,\n"),
+    # Qualcomm's SCMI vendor protocol asks for a 128-byte reply while 6.18 mailbox max is 104 (-ERANGE),
+    # blocking all CPUCP messages (memlat, c1dcvs, LLCC, MPAM, PMU map). 0 uses the transport maximum
+    # (walunt236/op13_kernel_6.18 3701d34)
+    ("drivers/firmware/arm_scmi/qcom_scmi_vendor.c",
+     "#define\tSCMI_MAX_TX_RX_SIZE\t\t128\n",
+     "#define\tSCMI_MAX_TX_RX_SIZE\t\t0\t/* op13: the transport's maximum (scripts/soc_fix.py) */\n"),
     # 6.18's blk-crypto calls the standard key type RAW
     ("drivers/mmc/host/cqhci-crypto.c", "profile->key_types_supported = BLK_CRYPTO_KEY_TYPE_STANDARD;",
      "profile->key_types_supported = BLK_CRYPTO_KEY_TYPE_RAW;"),

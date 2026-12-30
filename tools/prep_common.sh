@@ -27,6 +27,27 @@ if ! grep -q 'select DRM_DISPLAY_HELPER' $KG; then
 	echo "display helpers added to GKI_HIDDEN_DRM_CONFIGS"
 fi
 
+# 6.18.70 passes rustc two options only Android's own compiler has (1.91.1.p5, bazel/constants.scl); no
+# rustup release knows them, and the build stopped at rust/core.o ("unknown unstable option"). They
+# leave hashes out of Rust symbol names, nothing else: without them the names are as in 6.18.68
+MK=$C/Makefile
+if grep -qE '^[[:space:]]*-Zomit-(crate|impl)-disambiguators=y \\$' $MK; then
+	sed -i -E '/^[[:space:]]*-Zomit-(crate|impl)-disambiguators=y \\$/d' $MK
+	echo "rustc: Android's own -Zomit-*-disambiguators left out"
+fi
+if grep -q 'Zomit-.*disambiguators' $MK; then echo "rustc options: edit failed"; exit 1; fi
+
+# an nvmem cell whose bits run past its reg is accepted, as 6.6 does. The OnePlus 13's DT has one:
+# sm1510_present@5d in the PMK8550's sdam@7000, bits <5 5> in a one-byte reg. 6.18 answers it with
+# -EINVAL, which fails the whole SDAM, and what reads its other cell (ocp-log@76) waits for it forever:
+# OnePlus' OCP log and qcom,regulator-ocp-notifier, a consumer of nearly every rail.
+NV=$C/drivers/nvmem/core.c
+if ! grep -q 'op13: bits past reg' $NV; then
+	perl -0pi -e 's/(\t\t\tif \(info\.bit_offset >= BITS_PER_BYTE \* info\.bytes \|\|\n)\t\t\t    info\.nbits < 1 \|\|\n\t\t\t    info\.bit_offset \+ info\.nbits > BITS_PER_BYTE \* info\.bytes\) \{\n/\t\t\t\/* op13: bits past reg widen the cell, as on 6.6 *\/\n$1\t\t\t    info.nbits < 1) {\n/' $NV
+	grep -q 'op13: bits past reg' $NV || { echo "nvmem cell bits: edit failed"; exit 1; }
+	echo "nvmem: a cell's bits may run past its reg"
+fi
+
 # a thermal zone without a sensor in the vendor DT is skipped instead of failing the whole parse
 TO=$C/drivers/thermal/thermal_of.c
 if ! grep -q 'k618: a zone without a sensor' $TO; then
@@ -41,6 +62,15 @@ if ! grep -q 'k618: the old netlink checks' $SE; then
 	perl -0pi -e 's|static inline bool selinux_policycap_netlink_xperm\(void\)\n\{\n\treturn READ_ONCE\(\n\t\tselinux_state.policycap\[POLICYDB_CAP_NETLINK_XPERM\]\);\n\}|static inline bool selinux_policycap_netlink_xperm(void)\n{\n\t/* k618: the old netlink checks, as 6.6 */\n\treturn false;\n}|' $SE
 	grep -q 'k618: the old netlink checks' $SE || { echo "selinux: edit failed"; exit 1; }
 	echo "netlink extended permissions off"
+fi
+
+# firmware, kexec, policy and certificate loads are not checked, as on 6.6 (only module_load is). 6.18
+# asks the policy for system { firmware_load ... }: one written for 6.6 may not know the permission
+SH=$C/security/selinux/hooks.c
+if ! grep -q 'op13: only modules' $SH; then
+	perl -0pi -e 's|(static int selinux_kernel_load_from_file\(struct file \*file, u32 requested\)\n\{\n.*?\n\tint rc;\n\n)|$1\t/* op13: only modules, as on 6.6 (tools/prep_common.sh) */\n\tif (requested != SYSTEM__MODULE_LOAD)\n\t\treturn 0;\n\n|s' $SH
+	grep -q 'op13: only modules' $SH || { echo "selinux kernel loads: edit failed"; exit 1; }
+	echo "selinux: only module loads checked"
 fi
 
 # Android's netlink route permissions, back: android15-6.6 had "ANDROID: selinux: modify RTM_GETLINK
@@ -1050,7 +1080,19 @@ if ! grep -q 'COMMAND_LINE_SIZE	4096' $CL; then
 	echo "command line size 4096"
 fi
 
-# KernelSU is not built in: the official one is a loadable module (scripts/build_ksu_lkm.sh)
+# KernelSU built in: the official one (tiann/KernelSU, src/KernelSU-LKM, pinned in scripts/fetch.sh)
+# as drivers/kernelsu; CONFIG_KSU in tools/config_gki.sh
+KSU_SRC=$ROOT/src/KernelSU-LKM/kernel
+[ -f "$KSU_SRC/Kbuild" ] || { echo "KernelSU: $KSU_SRC missing (scripts/fetch.sh)"; exit 1; }
+ln -sfn ../../KernelSU-LKM/kernel "$C/drivers/kernelsu"
+[ -f "$C/drivers/kernelsu/Kbuild" ] || { echo "KernelSU: drivers/kernelsu link broken"; exit 1; }
+grep -q 'kernelsu/' "$C/drivers/Makefile" || printf '\nobj-$(CONFIG_KSU) += kernelsu/\n' >> "$C/drivers/Makefile"
+if ! grep -q 'source "drivers/kernelsu/Kconfig"' "$C/drivers/Kconfig"; then
+	n=$(grep -n '^endmenu' "$C/drivers/Kconfig" | tail -1 | cut -d: -f1)
+	sed -i "${n}i source \"drivers/kernelsu/Kconfig\"" "$C/drivers/Kconfig"
+fi
+[ "$(grep -c 'source "drivers/kernelsu/Kconfig"' "$C/drivers/Kconfig")" = 1 ] || { echo "KernelSU: Kconfig edit failed"; exit 1; }
+echo "KernelSU: $(git -C "$ROOT/src/KernelSU-LKM" describe --tags) ($(git -C "$ROOT/src/KernelSU-LKM" rev-parse --short HEAD)) built in as drivers/kernelsu"
 
 # f2fs: the tracepoints the OnePlus 13's io_metrics (oplus_bsp_storage_io_metrics) probes, exported --
 # ACK 6.18 exports none, its build failed at modpost and the OnePlus 15's copy, without the f2fs

@@ -1012,6 +1012,14 @@ EDITS = [
      "\tdev_map_file.f_flags = O_DSYNC | __O_SYNC | O_NOATIME;\n"
      "\tdev_map_file.f_inode = bdev->bd_mapping->host;\n",
      "bdev_file_open_by_dev(dev, BLK_OPEN_READ | BLK_OPEN_WRITE | BLK_OPEN_EXCL, THIS_MODULE, NULL)"),
+    # IPA registers at most 15 mobile-data interfaces with the modem's multiplexer; raise to 32 (JlANBA 24db634)
+    ("ipa_v3/rmnet_ipa.c",
+     "#define MAX_NUM_OF_MUX_CHANNEL  15 /* max mux channels */\n",
+     "#define MAX_NUM_OF_MUX_CHANNEL  32 /* max mux channels; op13: was 15 (scripts/oplus_fix.py) */\n"),
+    # UFCS' state machine thread waits for the next charger: TASK_IDLE avoids fake load/hung-task accounting
+    ("ufcs/ufcs_policy_engine.c",
+     "\t\twait_event(class->sm_wq, class->sm_task_wakeup);\n",
+     "\t\twait_event_idle(class->sm_wq, class->sm_task_wakeup);\t/* op13: scripts/oplus_fix.py */\n"),
 ]
 
 
