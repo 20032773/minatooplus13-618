@@ -9,4 +9,4 @@
 os_version=17
 security_patch=2026-09-01
 header_patch_level=2026-12
-fingerprint=OnePlus/CPH2653EEA/OP5D55L1:16/BP2A.250605.015/V.R4T3.3a5f42a-1481288-1481284:user/release-keys
+fingerprint=OnePlus/lineage_dodge/dodge:17/CP2A.260605.016/37:user/release-keys
